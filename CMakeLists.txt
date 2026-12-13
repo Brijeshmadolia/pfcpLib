@@ -12,4 +12,4 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 # Define the executable target and its source files
-add_executable(pfcp main.cpp)
+add_executable(pfcp main.cpp "include/PfcpAssociationSetupRequest.h" "include/EncoderBase.h" "include/DecoderBase.h" "include/CommonEnums.h" "include/CommonStructs.h" "include/CommonClass.h")
