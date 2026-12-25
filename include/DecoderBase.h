@@ -4,10 +4,13 @@
 
 class DecoderBase
 {
+private:
 	std::vector<uint8_t> encodedBuffer;
 public:
-	DecoderBase(std::vector<uint8_t> buffer) : encodedBuffer(buffer) {}
+	explicit DecoderBase(std::vector<uint8_t> buffer) : encodedBuffer(buffer) {
+	}
+	~DecoderBase() = default;
 	std::vector<uint8_t> getEncodedBuffer() const { return encodedBuffer; }
-	virtual ~DecoderBase() = default;
-	virtual void decode() = 0;
+	void decode() {
+	}
 };

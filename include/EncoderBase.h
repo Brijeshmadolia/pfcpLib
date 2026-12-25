@@ -4,7 +4,13 @@
 
 class EncoderBase
 {
+private:
+	std::vector<uint8_t> buffer;
 public:
-	virtual ~EncoderBase() = default;
-	virtual std::vector<uint8_t> encode() = 0;
+	EncoderBase() = default;
+	~EncoderBase() = default;
+
+	std::vector<uint8_t> encode(){
+		std::cout << "Encoding PFCP Association Setup Request..." << std::endl;
+	}
 };

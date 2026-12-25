@@ -3,35 +3,37 @@
 
 int main() {
     std::cout << "****************Pfcp Encoder Decoder*****************" << std::endl;
-
-    //Decoding PFCP Association Setup Request
+#if 1
     std::vector<uint8_t> pfcpAssocationSetupRequest = {
-      0x20, 0x05, 0x00, 0x1a, 0x00, 0x00, 0x01, 0x00,
-      0x00, 0x3c, 0x00, 0x05, 0x00, 0x0a, 0xc8, 0xc8,
-      0x01, 0x00, 0x60, 0x00, 0x04, 0xe2, 0x8c, 0x67,
-      0x23, 0x00, 0x59, 0x00, 0x01, 0x00
+        0x20, 0x05, 0x00, 0x1a, 0x00, 0x00, 0x01, 0x00,
+        0x00, 0x3c, 0x00, 0x05, 0x00, 0x0a, 0xc8, 0xc8,
+        0x01, 0x00, 0x60, 0x00, 0x04, 0xe2, 0x8c, 0x67,
+        0x23, 0x00, 0x59, 0x00, 0x01, 0x00
     };
 
-/*    PfcpAssociationSetupRequest pfcpAssociationSetupRequestObj1;
+    PfcpAssociationSetupRequest<Mode::DECODER> msgObjD{ pfcpAssocationSetupRequest };
+    msgObjD.execute();
+    msgObjD.printDecodedData();
 
-    pfcpAssociationSetupRequestObj1.setFlags();
-	pfcpAssociationSetupRequestObj1.setMessageType();
-	pfcpAssociationSetupRequestObj1.setLength();
-	pfcpAssociationSetupRequestObj1.setSequenceNumber();
-    pfcpAssociationSetupRequestObj1.setNodeID();
-	pfcpAssociationSetupRequestObj1.setRecoveryTimeStamp();
-	pfcpAssociationSetupRequestObj1.setCPFunctionFeatures();6
-    std::vector<uint8_t> encodedData = pfcpAssociationSetupRequestObj1.encode();
-	std::cout << "Encoded PFCP Association Setup Request: ";
-	for (const auto& byte : encodedData) {
-		std::cout << "[" << __LINE__ << "] [" << __FUNCTION__ << "] " << std::hex << static_cast<int>(byte) << " ";
-	}
-    std::cout << std::endl;*/
 
-    PfcpAssociationSetupRequest pfcpAssociationSetupRequestObj(pfcpAssocationSetupRequest);
-    pfcpAssociationSetupRequestObj.decode();
-    pfcpAssociationSetupRequestObj.printDecodedData();
+    PfcpAssociationSetupRequest<Mode::ENCODER> msgObjE(
+        Flags{ 1,0,0,0,0,0 },
+        MessageType::PFCP_ASSOCIATION_SETUP_REQUEST,
+        26,
+        1,
+        NodeID{ NetworkEndpoint{ IPv4Address{0x04 , 0xc8, 0xc8, 0x01} } },
+        RecoveryTimeStamp(0xe28c6723),
+        CPFunctionFeatures(0x00)
+    );
 
+    msgObjE.printDecodedData();
+    auto val = msgObjE.execute();
+    if (val.has_value()) {
+        for (const auto& byte : val.value()) {
+            std::cout << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte) << " ";
+        }
+    }
+#endif
 #if 0
     //Decoding PFCP Association Setup Response
     std::vector<uint8_t> pfcpAssociationSetupResponse = {
@@ -43,7 +45,8 @@ int main() {
       0x08, 0x69, 0x6e, 0x74, 0x65, 0x72, 0x6e, 0x65,
       0x74
     };
-
+#endif
+#if 0
     //Decoding PFCP Session Establishment Request
     std::vector<uint8_t> pfcpSessionEstablishmentRequest = {
       0x23, 0x32, 0x00, 0xc9, 0x00, 0x00, 0x00, 0x00,

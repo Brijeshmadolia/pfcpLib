@@ -1,6 +1,11 @@
 #pragma once
 #include <cstdint>
 
+enum class Mode : uint8_t {
+	ENCODER = 0,
+	DECODER = 1
+};
+
 enum class AddressType : uint8_t {
 	IPv4 = 0,
 	IPv6 = 1,
