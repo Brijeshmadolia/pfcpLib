@@ -1,7 +1,5 @@
 #pragma once
 #include "MessageBase.h"
-#include "EncoderBase.h"
-#include "DecoderBase.h"
 #include "CommonEnums.h"
 #include "CommonStructs.h"
 #include "CommonClass.h"
@@ -37,8 +35,6 @@ class PfcpAssociationSetupRequest : public MessageBase<M>
 			encodedData.push_back(0x05);
 			encodedData.push_back(0x00);
 
-			using NetworkEndpoint = std::variant<IPv4Address, IPv6Address, FQDNAddress>;
-			
 			auto node = nodeID.value().getAddress();
 			if (std::holds_alternative<IPv4Address>(node)) {
 				std::cout << "Contains IPv4Address:" << '\n';
@@ -98,44 +94,44 @@ class PfcpAssociationSetupRequest : public MessageBase<M>
 			offset += 2;
 			// Process the IE based on its type and length
 			switch (static_cast<IEType>(ieType)) {
-			case IEType::PFCP_NODE_ID: // Node ID 
-			{
-				// Process Node ID IE
-				AddressType addressType = static_cast<AddressType>(d.getEncodedBuffer()[offset]);
+				case IEType::PFCP_NODE_ID: // Node ID 
+				{
+					// Process Node ID IE
+					AddressType addressType = static_cast<AddressType>(d.getEncodedBuffer()[offset]);
 
-				if (addressType == AddressType::IPv4) {
-					nodeID = std::make_optional<NodeID>(NetworkEndpoint{ IPv4Address{ d.getEncodedBuffer()[offset + 1], d.getEncodedBuffer()[offset + 2], d.getEncodedBuffer()[offset + 3], d.		getEncodedBuffer()[offset + 4] } });
-				}
-				else if (addressType == AddressType::IPv6) {
-					IPv6Address ipv6Addr;
-					std::memcpy(ipv6Addr.data(), &d.getEncodedBuffer()[offset], 16);
-					nodeID = std::make_optional<NodeID>(NetworkEndpoint{ ipv6Addr });
-				}
-				else {
-					std::cerr << "Unsupported Node ID length: " << ieLength << std::endl;
-				}
+					if (addressType == AddressType::IPv4) {
+						nodeID = std::make_optional<NodeID>(NetworkEndpoint{ IPv4Address{ d.getEncodedBuffer()[offset + 1], d.getEncodedBuffer()[offset + 2], d.getEncodedBuffer()[offset + 3], d.		getEncodedBuffer()[offset + 4] } });
+					}
+					else if (addressType == AddressType::IPv6) {
+						IPv6Address ipv6Addr;
+						std::memcpy(ipv6Addr.data(), &d.getEncodedBuffer()[offset], 16);
+						nodeID = std::make_optional<NodeID>(NetworkEndpoint{ ipv6Addr });
+					}
+					else {
+						std::cerr << "Unsupported Node ID length: " << ieLength << std::endl;
+					}
 
-				offset += ieLength; // Move offset by the length of the IE
-			}
-			break;
-			case IEType::PFCP_RECOVERY_TIME_STAMP: // Recovery Time Stamp
-			{
-				// Process Recovery Time Stamp IE
-				recoveryTimeStamp = std::make_optional<RecoveryTimeStamp>(
-					static_cast<uint32_t>(d.getEncodedBuffer()[offset]) << 24 |
-					static_cast<uint32_t>(d.getEncodedBuffer()[offset + 1]) << 16 |
-					static_cast<uint32_t>(d.getEncodedBuffer()[offset + 2]) << 8 |
-					static_cast<uint32_t>(d.getEncodedBuffer()[offset + 3]));
-				offset += ieLength; // Move offset by the length of the IE
-			}
-			break;
-			case IEType::PFCP_CP_FUNCTION_FEATURES: // CP Function Features
-			{
-				// Process CP Function Features IE
-				cpFunctionFeatures = std::make_optional<CPFunctionFeatures>(static_cast<CPFunctionFeatures>(d.getEncodedBuffer()[offset]));
-				offset += ieLength; // Move offset by the length of the IE
-			}
-			break;
+					offset += ieLength; // Move offset by the length of the IE
+				}
+				break;
+				case IEType::PFCP_RECOVERY_TIME_STAMP: // Recovery Time Stamp
+				{
+					// Process Recovery Time Stamp IE
+					recoveryTimeStamp = std::make_optional<RecoveryTimeStamp>(
+						static_cast<uint32_t>(d.getEncodedBuffer()[offset]) << 24 |
+						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 1]) << 16 |
+						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 2]) << 8 |
+						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 3]));
+					offset += ieLength; // Move offset by the length of the IE
+				}
+				break;
+				case IEType::PFCP_CP_FUNCTION_FEATURES: // CP Function Features
+				{
+					// Process CP Function Features IE
+					cpFunctionFeatures = std::make_optional<CPFunctionFeatures>(static_cast<CPFunctionFeatures>(d.getEncodedBuffer()[offset]));
+					offset += ieLength; // Move offset by the length of the IE
+				}
+				break;
 			}
 		}
 
@@ -151,8 +147,7 @@ public:
 		std::optional<RecoveryTimeStamp> rts,
 		std::optional<CPFunctionFeatures> cff
 	) : MessageBase<M>() , flags(f), messageType(mt), length(len), sequenceNumber(seqNum), nodeID(nid), recoveryTimeStamp(rts), cpFunctionFeatures(cff) {
-		static_assert(M == Mode::ENCODER, "DECODER MODE ;");
-		std::cout << std::endl;
+		static_assert(M == Mode::ENCODER, "ENCODER MODE ;");
 	}
 	explicit PfcpAssociationSetupRequest(const std::vector<uint8_t>& buffer) : MessageBase<M>(M, buffer) {
 		static_assert(M == Mode::DECODER, "DECODER, passing buffer is required");

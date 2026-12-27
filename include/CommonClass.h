@@ -10,7 +10,6 @@ using IPv4Address = std::array<uint8_t, 4>; // For IPv4
 using IPv6Address = std::array<uint8_t, 16>; // For IPv6
 using FQDNAddress = std::string; // For FQDN
 using NetworkEndpoint = std::variant<IPv4Address, IPv6Address, FQDNAddress>;
-
 class NodeID {
 private:
 	NetworkEndpoint	address;
@@ -22,7 +21,6 @@ public:
 };
 
 std::ostream& operator<<(std::ostream& os, const NodeID& p) {
-    os << "NodeID: ";
     std::visit([&os](const auto& addr) {
 		using T = std::decay_t<decltype(addr)>;
 		if constexpr (std::is_same_v < T, IPv4Address>) {
@@ -51,4 +49,51 @@ public:
 	CPFunctionFeatures(uint8_t f) : features(f) {}
 	uint8_t getFeatures() const { return features; }
 
+};
+
+class UPResourceInformation {
+private:
+	uint8_t bitmask;
+	std::optional<uint8_t> teidRange{std::nullopt};
+	std::optional<IPv4Address> v4Address{std::nullopt};
+	std::optional<IPv6Address> v6Address{ std::nullopt };
+	std::optional<std::string> networkInstance{std::nullopt};
+	std::optional<SourceInterface> srcInterface{ std::nullopt };
+public:
+	UPResourceInformation(std::optional<uint8_t> tr = std::nullopt, std::optional<IPv4Address> v4 = std::nullopt, std::optional<IPv6Address> v6 = std::nullopt, std::optional<std::string> nI = std::nullopt, std::optional<SourceInterface> srcIntf = std::nullopt) :
+		teidRange(tr), v4Address(v4), v6Address(v6), networkInstance(nI), srcInterface(srcIntf){
+		if (srcInterface.has_value()) {
+			bitmask |= 0x40;
+		}
+		if (networkInstance.has_value()) {
+			bitmask |= 0x20;
+		}
+		if (teidRange.has_value()) {
+			bitmask |= (teidRange.value() << 2);
+		}
+		if (v6Address.has_value()) {
+			bitmask |= 0x20;
+		}
+		if (v4Address.has_value()) {
+			bitmask |= 0x01;
+		}
+	}
+	uint8_t getBitmask() const {
+		return bitmask;
+	}
+	std::optional<uint8_t> getTeidRange() const {
+		return teidRange;
+	}
+	std::optional<IPv4Address> getV4Address() const {
+		return v4Address;
+	}
+	std::optional<IPv6Address> getV6Address() const {
+		return v6Address;
+	}
+	std::optional<std::string> getNetworkInstance() const {
+		return networkInstance;
+	}
+	std::optional<SourceInterface> getSourceInterface() const {
+		return srcInterface;
+	}
 };

@@ -1,9 +1,20 @@
 #pragma once
 #include <cstdint>
 
+enum class Cause : uint8_t {
+	REQUEST_ACCEPTED = 1
+};
 enum class Mode : uint8_t {
 	ENCODER = 0,
 	DECODER = 1
+};
+
+enum class SourceInterface : uint8_t
+{
+	ACCESS = 0,
+	CORE = 1,
+	SGI_LAN_N6 = 2,
+	CP_FUNCTION = 3
 };
 
 enum class AddressType : uint8_t {
@@ -24,6 +35,8 @@ enum class MessageType : uint8_t {
 
 enum class IEType : uint16_t {
 	PFCP_NODE_ID = 0x003C,
+	PFCP_CAUSE = 0x0013,
 	PFCP_RECOVERY_TIME_STAMP = 0x0060,
-	PFCP_CP_FUNCTION_FEATURES = 0x0059
+	PFCP_CP_FUNCTION_FEATURES = 0x0059,
+	PFCP_UP_IP_RESOURCE_INFO = 0x0074
 };
