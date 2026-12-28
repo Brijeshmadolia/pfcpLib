@@ -1,10 +1,66 @@
 #include <iostream>
+#include "include/PfcpHeartBeatRequest.h"
+#include "include/PfcpHeartBeatResponse.h"
 #include "include/PfcpAssociationSetupRequest.h"
 #include "include/PfcpAssociationSetupResponse.h"
 
+
 int main() {
     std::cout << "****************Pfcp Encoder Decoder*****************" << std::endl;
-#if 0
+#if 1
+    std::vector<uint8_t> pfcpHeartBeatRequest = {
+      0x20, 0x01, 0x00, 0x0c, 0x00, 0x00, 0x1d, 0x00,
+      0x00, 0x60, 0x00, 0x04, 0xee, 0xd3, 0x74, 0x24
+    };
+    PfcpHeartBeatRequest<Mode::DECODER> msgPfcpHeartBeatRequestD{ pfcpHeartBeatRequest };
+    msgPfcpHeartBeatRequestD.execute();
+    msgPfcpHeartBeatRequestD.printDecodedData();
+
+    PfcpHeartBeatRequest<Mode::ENCODER> msgPfcpHeartBeatRequestE(
+        Flags{ 1,0,0,0,0,0 },
+        MessageType::PFCP_HEARTBEAT_REQUEST,
+        12,
+        29,
+        RecoveryTimeStamp(0xeed37424)
+    );
+
+    msgPfcpHeartBeatRequestE.printDecodedData();
+    auto valHBReq = msgPfcpHeartBeatRequestE.execute();
+    if (valHBReq.has_value()) {
+
+        for (const auto& byte : valHBReq.value()) {
+            std::cout << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte) << " ";
+        }
+    }
+#endif
+#if 1
+    std::vector<uint8_t> pfcpHeartBeatResponse {
+      0x20, 0x02, 0x00, 0x0c, 0x00, 0x00, 0x1d, 0x00,
+      0x00, 0x60, 0x00, 0x04, 0xee, 0xd3, 0x74, 0x24
+    };
+    PfcpHeartBeatResponse<Mode::DECODER> msgPfcpHeartBeatResponseD{ pfcpHeartBeatResponse };
+    msgPfcpHeartBeatResponseD.execute();
+    msgPfcpHeartBeatResponseD.printDecodedData();
+
+    PfcpHeartBeatResponse<Mode::ENCODER> msgPfcpHeartBeatResponseE(
+        Flags{ 1,0,0,0,0,0 },
+        MessageType::PFCP_HEARTBEAT_RESPONSE,
+        12,
+        29,
+        RecoveryTimeStamp(0xeed37424)
+    );
+
+    msgPfcpHeartBeatResponseE.printDecodedData();
+    auto valHBResp = msgPfcpHeartBeatResponseE.execute();
+    if (valHBResp.has_value()) {
+
+        for (const auto& byte : valHBResp.value()) {
+            std::cout << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte) << " ";
+        }
+    }
+#endif
+
+#if 1
     std::vector<uint8_t> pfcpAssocationSetupRequest = {
         0x20, 0x05, 0x00, 0x1a, 0x00, 0x00, 0x01, 0x00,
         0x00, 0x3c, 0x00, 0x05, 0x00, 0x0a, 0xc8, 0xc8,
@@ -28,14 +84,14 @@ int main() {
     );
 
     msgPfcpAssociationSetupRequestE.printDecodedData();
-    auto val = msgPfcpAssociationSetupRequestE.execute();
-    if (val.has_value()) {
-        for (const auto& byte : val.value()) {
+    auto valAssocSetupReq = msgPfcpAssociationSetupRequestE.execute();
+    if (valAssocSetupReq.has_value()) {
+        for (const auto& byte : valAssocSetupReq.value()) {
             std::cout << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte) << " ";
         }
     }
 #endif
-#if 0
+#if 1
     //Decoding PFCP Association Setup Response
     std::vector<uint8_t> pfcpAssociationSetupResponse = {
       0x20, 0x06, 0x00, 0x2d, 0x00, 0x00, 0x01, 0x00,
@@ -63,15 +119,14 @@ int main() {
         }
     );
     msgPfcpAssociationSetupResponseE.printDecodedData();
-    auto val = msgPfcpAssociationSetupResponseE.execute();
-    if (val.has_value()) {
-        std::cout << val.value().size() << std::endl;
-        for (const auto& byte : val.value()) {
+    auto valAssocSetupResp = msgPfcpAssociationSetupResponseE.execute();
+    if (valAssocSetupResp.has_value()) {
+        for (const auto& byte : valAssocSetupResp.value()) {
             std::cout << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte) << " ";
         }
     }
 #endif
-#if 1
+#if 0
     //Decoding PFCP Session Establishment Request
     std::vector<uint8_t> pfcpSessionEstablishmentRequest = {
       0x23, 0x32, 0x00, 0xc9, 0x00, 0x00, 0x00, 0x00,
