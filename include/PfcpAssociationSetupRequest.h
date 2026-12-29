@@ -11,81 +11,28 @@
 template<Mode M>
 class PfcpAssociationSetupRequest : public MessageBase<M>
 {
-	Flags flags;
-	MessageType messageType;
-	uint16_t length;
-	uint32_t sequenceNumber;
+	CommonHeader commonHeader;
 	std::optional<NodeID> nodeID;
 	std::optional<RecoveryTimeStamp> recoveryTimeStamp;
 	std::optional<CPFunctionFeatures> cpFunctionFeatures;
+
 	std::optional<std::vector<uint8_t>> encode(EncoderBase& e) {
 		std::vector<uint8_t> encodedData{};
-		encodedData.push_back((flags.Version << 5) | (flags.spare1 << 4) | (flags.spare2 << 3) | (flags.FO << 2) | (flags.MP << 1) | flags.S);
-		encodedData.push_back(static_cast<uint8_t>(messageType));
-		encodedData.push_back(static_cast<uint8_t>((length & 0xff00)>>8));
-		encodedData.push_back(static_cast<uint8_t>(length & 0x00ff));
-		encodedData.push_back(static_cast<uint8_t>((sequenceNumber & 0x00ff0000) >> 16));
-		encodedData.push_back(static_cast<uint8_t>((sequenceNumber & 0x0000ff00) >> 8));
-		encodedData.push_back(static_cast<uint8_t>(sequenceNumber & 0x000000ff));
-		encodedData.push_back(static_cast<uint8_t>(0));
+		e.EncodeCommonHeader(commonHeader, encodedData);
 		if (nodeID.has_value()) {
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x3c);
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x05);
-			encodedData.push_back(0x00);
-
-			auto node = nodeID.value().getAddress();
-			if (std::holds_alternative<IPv4Address>(node)) {
-				std::cout << "Contains IPv4Address:" << '\n';
-				auto v = std::get<IPv4Address>(node);
-				encodedData.push_back(v[0]);
-				encodedData.push_back(v[1]);
-				encodedData.push_back(v[2]);
-				encodedData.push_back(v[3]);
-			}
-			else if (std::holds_alternative<IPv6Address>(node)) {
-				std::cout << "Contains IPv6Address:" << '\n';
-				std::cout << "TBD" << "\n";
-			}
+			e.EncodeNodeID(nodeID.value(), encodedData);
 		}
 		if (recoveryTimeStamp.has_value()) {
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x60);
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x04);
-			encodedData.push_back(static_cast<uint8_t>((recoveryTimeStamp.value().getTimeStamp() & 0xff000000) >> 24));
-			encodedData.push_back(static_cast<uint8_t>((recoveryTimeStamp.value().getTimeStamp() & 0x00ff0000) >> 16));
-			encodedData.push_back(static_cast<uint8_t>((recoveryTimeStamp.value().getTimeStamp() & 0x0000ff00) >> 8));
-			encodedData.push_back(static_cast<uint8_t>((recoveryTimeStamp.value().getTimeStamp() & 0x000000ff)));
+			e.EncodeRecoveryTimeStamp(recoveryTimeStamp.value(), encodedData);
 		}
 		if (cpFunctionFeatures.has_value()) {
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x59);
-			encodedData.push_back(0x00);
-			encodedData.push_back(0x01);
-			encodedData.push_back(cpFunctionFeatures.value().getFeatures());
+			e.EncodeControlPlaneFunctionFeatures(cpFunctionFeatures.value(), encodedData);
 		}
-
 		return std::optional<std::vector<uint8_t>>{encodedData};
 	}
 	std::optional<std::vector<uint8_t>> decode(DecoderBase& d) {
 		uint8_t offset{ 0 };
-		flags.Version = (d.getEncodedBuffer()[offset] >> 5) & 0x07; // Extracting the 3 bits for Version
-		flags.FO = (d.getEncodedBuffer()[offset] >> 2) & 0x01; // Extracting the 1 bit for FO
-		flags.MP = (d.getEncodedBuffer()[offset] >> 1) & 0x01; // Extracting the 1 bit for MP
-		flags.S = d.getEncodedBuffer()[offset] & 0x01; // Extracting the 1 bit for S
-
-		offset++;
-		messageType = static_cast<MessageType>(d.getEncodedBuffer()[offset++]);
-		length = (static_cast<uint16_t>(d.getEncodedBuffer()[offset]) << 8) | d.getEncodedBuffer()[offset + 1];
-		offset += 2;
-		sequenceNumber = (static_cast<uint32_t>(d.getEncodedBuffer()[offset]) << 16)
-			| (static_cast<uint32_t>(d.getEncodedBuffer()[offset + 1]) << 8)
-			| d.getEncodedBuffer()[offset + 2];
-		offset += 3;
-		offset += 1; // Skip spare byte
-
+		d.DecodeCommonHeader(commonHeader, offset);
 		while (offset < d.getEncodedBuffer().size())
 		{
 			uint16_t ieType = static_cast<uint16_t>(d.getEncodedBuffer()[offset] << 8) | d.getEncodedBuffer()[offset + 1];
@@ -97,41 +44,25 @@ class PfcpAssociationSetupRequest : public MessageBase<M>
 				case IEType::PFCP_NODE_ID: // Node ID 
 				{
 					// Process Node ID IE
-					AddressType addressType = static_cast<AddressType>(d.getEncodedBuffer()[offset]);
-
-					if (addressType == AddressType::IPv4) {
-						nodeID = std::make_optional<NodeID>(NetworkEndpoint{ IPv4Address{ d.getEncodedBuffer()[offset + 1], d.getEncodedBuffer()[offset + 2], d.getEncodedBuffer()[offset + 3], d.		getEncodedBuffer()[offset + 4] } });
-					}
-					else if (addressType == AddressType::IPv6) {
-						IPv6Address ipv6Addr;
-						std::memcpy(ipv6Addr.data(), &d.getEncodedBuffer()[offset], 16);
-						nodeID = std::make_optional<NodeID>(NetworkEndpoint{ ipv6Addr });
-					}
-					else {
-						std::cerr << "Unsupported Node ID length: " << ieLength << std::endl;
-					}
-
+					nodeID = d.DecodeNodeID(offset);
 					offset += ieLength; // Move offset by the length of the IE
 				}
 				break;
 				case IEType::PFCP_RECOVERY_TIME_STAMP: // Recovery Time Stamp
 				{
-					// Process Recovery Time Stamp IE
-					recoveryTimeStamp = std::make_optional<RecoveryTimeStamp>(
-						static_cast<uint32_t>(d.getEncodedBuffer()[offset]) << 24 |
-						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 1]) << 16 |
-						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 2]) << 8 |
-						static_cast<uint32_t>(d.getEncodedBuffer()[offset + 3]));
+					recoveryTimeStamp = d.DecodeRecoveryTimeStamp(offset);
 					offset += ieLength; // Move offset by the length of the IE
 				}
 				break;
 				case IEType::PFCP_CP_FUNCTION_FEATURES: // CP Function Features
 				{
 					// Process CP Function Features IE
-					cpFunctionFeatures = std::make_optional<CPFunctionFeatures>(static_cast<CPFunctionFeatures>(d.getEncodedBuffer()[offset]));
+					d.DecodeCPFunctionFeatures(offset);
 					offset += ieLength; // Move offset by the length of the IE
 				}
 				break;
+				default:
+					break;
 			}
 		}
 
@@ -146,21 +77,21 @@ public:
 		std::optional<NodeID> nid,
 		std::optional<RecoveryTimeStamp> rts,
 		std::optional<CPFunctionFeatures> cff
-	) : MessageBase<M>() , flags(f), messageType(mt), length(len), sequenceNumber(seqNum), nodeID(nid), recoveryTimeStamp(rts), cpFunctionFeatures(cff) {
+	) : MessageBase<M>() , commonHeader{ f, mt, len, seqNum }, nodeID(nid), recoveryTimeStamp(rts), cpFunctionFeatures(cff) {
 		static_assert(M == Mode::ENCODER, "ENCODER MODE ;");
 	}
-	explicit PfcpAssociationSetupRequest(const std::vector<uint8_t>& buffer) : MessageBase<M>(M, buffer) {
+	explicit PfcpAssociationSetupRequest(const std::vector<uint8_t>& buffer) : MessageBase<M>(buffer) {
 		static_assert(M == Mode::DECODER, "DECODER, passing buffer is required");
 	}
 	void printDecodedData() {
 		std::cout << "PFCP Association Setup Request Data:\n";
-		std::cout << "Version : " <<std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(flags.Version) <<"\n"
-			<< "Follow On : " << static_cast<bool>(flags.FO) << "\n"
-			<< "Message Priority : " << static_cast<bool>(flags.MP) << "\n"
-			<< "SEID : " << static_cast<bool>(flags.S) << "\n"
-			<< "Message Type : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int> (messageType) << "\n"
-			<< "Length : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(length) << "\n"
-			<< "Sequence Number : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(sequenceNumber) << std::endl;
+		std::cout << "Version : " <<std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(commonHeader.flags.Version) <<"\n"
+			<< "Follow On : " << static_cast<bool>(commonHeader.flags.FO) << "\n"
+			<< "Message Priority : " << static_cast<bool>(commonHeader.flags.MP) << "\n"
+			<< "SEID : " << static_cast<bool>(commonHeader.flags.S) << "\n"
+			<< "Message Type : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int> (commonHeader.messageType) << "\n"
+			<< "Length : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(commonHeader.length) << "\n"
+			<< "Sequence Number : " << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(commonHeader.sequenceNumber) << std::endl;
 		if (nodeID.has_value()) {
 			std::cout << "Node ID : " << std::hex << std::setw(2) << std::setfill('0') << nodeID.value() << std::endl;
 		}

@@ -11,3 +11,10 @@ struct Flags
 	uint8_t S : 1; // 1 bit for S
 };
 
+struct CommonHeader
+{
+	Flags flags;
+	MessageType messageType;
+	uint16_t length;
+	uint32_t sequenceNumber;
+};

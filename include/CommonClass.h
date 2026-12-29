@@ -4,6 +4,7 @@
 #include <array>
 
 #include <type_traits>
+#include <optional>
 #include "CommonEnums.h"
 
 using IPv4Address = std::array<uint8_t, 4>; // For IPv4
@@ -53,47 +54,53 @@ public:
 
 class UPResourceInformation {
 private:
-	uint8_t bitmask;
-	std::optional<uint8_t> teidRange{std::nullopt};
+	uint8_t bitmask{0};
+	std::optional<std::pair<uint8_t,uint8_t>> teidRange{std::nullopt};
 	std::optional<IPv4Address> v4Address{std::nullopt};
 	std::optional<IPv6Address> v6Address{ std::nullopt };
 	std::optional<std::string> networkInstance{std::nullopt};
 	std::optional<SourceInterface> srcInterface{ std::nullopt };
 public:
-	UPResourceInformation(std::optional<uint8_t> tr = std::nullopt, std::optional<IPv4Address> v4 = std::nullopt, std::optional<IPv6Address> v6 = std::nullopt, std::optional<std::string> nI = std::nullopt, std::optional<SourceInterface> srcIntf = std::nullopt) :
+	UPResourceInformation(std::optional<std::pair<uint8_t,uint8_t>> tr = std::nullopt, std::optional<IPv4Address> v4 = std::nullopt, std::optional<IPv6Address> v6 = std::nullopt, std::optional<std::string> nI = std::nullopt, std::optional<SourceInterface> srcIntf = std::nullopt) :
 		teidRange(tr), v4Address(v4), v6Address(v6), networkInstance(nI), srcInterface(srcIntf){
+
 		if (srcInterface.has_value()) {
 			bitmask |= 0x40;
 		}
+
 		if (networkInstance.has_value()) {
 			bitmask |= 0x20;
 		}
+
 		if (teidRange.has_value()) {
-			bitmask |= (teidRange.value() << 2);
+			bitmask |= (teidRange.value().first << 2);
 		}
+
 		if (v6Address.has_value()) {
 			bitmask |= 0x20;
 		}
+
 		if (v4Address.has_value()) {
 			bitmask |= 0x01;
 		}
+
 	}
 	uint8_t getBitmask() const {
 		return bitmask;
 	}
-	std::optional<uint8_t> getTeidRange() const {
+	const std::optional<std::pair<uint8_t, uint8_t>> getTeidRange() const {
 		return teidRange;
 	}
-	std::optional<IPv4Address> getV4Address() const {
+	const std::optional<IPv4Address>& getV4Address() const {
 		return v4Address;
 	}
-	std::optional<IPv6Address> getV6Address() const {
+	const std::optional<IPv6Address>& getV6Address() const {
 		return v6Address;
 	}
-	std::optional<std::string> getNetworkInstance() const {
+	const std::optional<std::string>& getNetworkInstance() const {
 		return networkInstance;
 	}
-	std::optional<SourceInterface> getSourceInterface() const {
+	const std::optional<SourceInterface>& getSourceInterface() const {
 		return srcInterface;
 	}
 };

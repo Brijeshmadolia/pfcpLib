@@ -3,6 +3,7 @@
 #include <memory>
 #include <cstdint>
 #include "CommonEnums.h"
+#include "CommonStructs.h"
 #include "DecoderBase.h"
 #include "EncoderBase.h"
 #include <optional>
@@ -14,7 +15,7 @@ public:
 	explicit MessageBase() : buffer_({}) {
 		encoder_ = std::make_unique<EncoderBase>();
 	}
-	explicit MessageBase(Mode mode, const std::vector<uint8_t>& buffer) : buffer_(buffer) {
+	explicit MessageBase(const std::vector<uint8_t>& buffer) : buffer_(buffer) {
 		decoder_ = std::make_unique<DecoderBase>(buffer_);
 	}
     virtual ~MessageBase() = default;

@@ -72,13 +72,12 @@ int main() {
     msgPfcpAssociationSetupRequestD.execute();
     msgPfcpAssociationSetupRequestD.printDecodedData();
 
-
     PfcpAssociationSetupRequest<Mode::ENCODER> msgPfcpAssociationSetupRequestE(
         Flags{ 1,0,0,0,0,0 },
         MessageType::PFCP_ASSOCIATION_SETUP_REQUEST,
         26,
         1,
-        NodeID{ NetworkEndpoint{ IPv4Address{0x04 , 0xc8, 0xc8, 0x01} } },
+        NodeID{ NetworkEndpoint{ IPv4Address{0x03 , 0xc8, 0xc8, 0x01} } },
         RecoveryTimeStamp(0xe28c6723),
         CPFunctionFeatures(0x00)
     );
@@ -115,7 +114,7 @@ int main() {
         Cause::REQUEST_ACCEPTED,
         RecoveryTimeStamp(0x5ee1e89e),
         UPResourceInformation{
-            0x00, IPv4Address{ 0x0a, 0xc8, 0xc8, 0x66}, std::nullopt, "internet", std::nullopt
+            std::pair<uint8_t,uint8_t>{ 0x01, 0x00 }, IPv4Address{ 0x0a, 0xc8, 0xc8, 0x66 }, std::nullopt, "internet", std::nullopt
         }
     );
     msgPfcpAssociationSetupResponseE.printDecodedData();
