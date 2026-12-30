@@ -3,11 +3,13 @@
 #include "include/PfcpHeartBeatResponse.h"
 #include "include/PfcpAssociationSetupRequest.h"
 #include "include/PfcpAssociationSetupResponse.h"
+#include "include/PfcpSessionEstablishmentRequest.h"
+#include "include/PfcpSessionEstablishmentResponse.h"
 
 
 int main() {
     std::cout << "****************Pfcp Encoder Decoder*****************" << std::endl;
-#if 1
+#if 0
     std::vector<uint8_t> pfcpHeartBeatRequest = {
       0x20, 0x01, 0x00, 0x0c, 0x00, 0x00, 0x1d, 0x00,
       0x00, 0x60, 0x00, 0x04, 0xee, 0xd3, 0x74, 0x24
@@ -33,7 +35,7 @@ int main() {
         }
     }
 #endif
-#if 1
+#if 0
     std::vector<uint8_t> pfcpHeartBeatResponse {
       0x20, 0x02, 0x00, 0x0c, 0x00, 0x00, 0x1d, 0x00,
       0x00, 0x60, 0x00, 0x04, 0xee, 0xd3, 0x74, 0x24
@@ -60,7 +62,7 @@ int main() {
     }
 #endif
 
-#if 1
+#if 0
     std::vector<uint8_t> pfcpAssocationSetupRequest = {
         0x20, 0x05, 0x00, 0x1a, 0x00, 0x00, 0x01, 0x00,
         0x00, 0x3c, 0x00, 0x05, 0x00, 0x0a, 0xc8, 0xc8,
@@ -90,7 +92,7 @@ int main() {
         }
     }
 #endif
-#if 1
+#if 0
     //Decoding PFCP Association Setup Response
     std::vector<uint8_t> pfcpAssociationSetupResponse = {
       0x20, 0x06, 0x00, 0x2d, 0x00, 0x00, 0x01, 0x00,
@@ -125,7 +127,7 @@ int main() {
         }
     }
 #endif
-#if 0
+#if 1
     //Decoding PFCP Session Establishment Request
     std::vector<uint8_t> pfcpSessionEstablishmentRequest = {
       0x23, 0x32, 0x00, 0xc9, 0x00, 0x00, 0x00, 0x00,
@@ -155,6 +157,9 @@ int main() {
       0x00, 0x00, 0x02, 0x00, 0x2c, 0x00, 0x01, 0x02,
       0x00, 0x71, 0x00, 0x01, 0x01
     };
+    PfcpSessionEstablishmentRequest<Mode::DECODER> msgPfcpSessionEstablishmentRequestD{ pfcpSessionEstablishmentRequest };
+    msgPfcpSessionEstablishmentRequestD.execute();
+    msgPfcpSessionEstablishmentRequestD.printDecodedData();
 #endif
 #if 0
 

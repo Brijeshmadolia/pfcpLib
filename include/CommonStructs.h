@@ -16,5 +16,8 @@ struct CommonHeader
 	Flags flags;
 	MessageType messageType;
 	uint16_t length;
+	uint64_t SEID;
 	uint32_t sequenceNumber;
+	uint8_t msgPriority;
+
 };

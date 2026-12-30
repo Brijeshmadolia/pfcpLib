@@ -104,3 +104,36 @@ public:
 		return srcInterface;
 	}
 };
+
+class FSEID {
+private:
+	uint8_t bitmask{ 0 };
+	uint64_t seid{ 0 };
+	std::optional<IPv4Address> v4Address{ std::nullopt };
+	std::optional<IPv6Address> v6Address{ std::nullopt };
+public:
+	FSEID(uint64_t sid, std::optional<IPv4Address> v4 = std::nullopt, std::optional<IPv6Address> v6 = std::nullopt) :
+		seid(sid), v4Address(v4), v6Address(v6) {
+
+		if (v4Address.has_value()) {
+			bitmask |= 0x02;
+		}
+
+		if (v6Address.has_value()) {
+			bitmask |= 0x01;
+		}
+	}
+	uint8_t getBitmask() const {
+		return bitmask;
+	}
+	uint64_t getSeid() const {
+		return seid;
+	}
+	const std::optional<IPv4Address>& getV4Address() const {
+		return v4Address;
+	}
+	const std::optional<IPv6Address>& getV6Address() const {
+		return v6Address;
+	}
+
+};

@@ -25,11 +25,20 @@ public:
 		ch.messageType = static_cast<MessageType>(getEncodedBuffer()[offset++]);
 		ch.length = (static_cast<uint16_t>(getEncodedBuffer()[offset]) << 8) | getEncodedBuffer()[offset + 1];
 		offset += 2;
+
+		if (ch.flags.S)
+		{
+			std::memcpy(&ch.SEID, getEncodedBuffer().data() + offset, sizeof(ch.SEID));
+			offset += 8;
+		}
 		ch.sequenceNumber = (static_cast<uint32_t>(getEncodedBuffer()[offset]) << 16)
 			| (static_cast<uint32_t>(getEncodedBuffer()[offset + 1]) << 8)
 			| getEncodedBuffer()[offset + 2];
 		offset += 3;
-		offset += 1; // Skip spare byte*/
+		if (ch.flags.MP) {
+			ch.msgPriority = getEncodedBuffer()[offset];
+		}
+		offset += 1;
 	}
 	NodeID DecodeNodeID(uint8_t& offset) const {
 		// Process Node ID IE
@@ -119,5 +128,46 @@ public:
 			sI = static_cast<SourceInterface>(getEncodedBuffer()[offset++]);
 		}
 		return UPResourceInformation{ teidri, n4Ip, n6Ip, nI, sI };
+	}
+	FSEID DecodeFseid(uint8_t& offset) const {
+		std::optional<IPv4Address> n4Ip{ std::nullopt };
+		std::optional<IPv6Address> n6Ip{ std::nullopt };
+		uint8_t bitmask = getEncodedBuffer()[offset++];
+		uint64_t seid{0};
+		std::memcpy(&seid, getEncodedBuffer().data() + offset, sizeof(seid));
+		offset += 8;
+
+		if (bitmask & 0x02) {
+			n4Ip = IPv4Address{
+				getEncodedBuffer()[offset],
+				getEncodedBuffer()[offset + 1],
+				getEncodedBuffer()[offset + 2],
+				getEncodedBuffer()[offset + 3]
+			};
+			offset += 4;
+		}
+		if (bitmask & 0x01) {
+			n6Ip = IPv6Address{
+				getEncodedBuffer()[offset],
+				getEncodedBuffer()[offset + 1],
+				getEncodedBuffer()[offset + 2],
+				getEncodedBuffer()[offset + 3],
+				getEncodedBuffer()[offset + 4],
+				getEncodedBuffer()[offset + 5],
+				getEncodedBuffer()[offset + 6],
+				getEncodedBuffer()[offset + 7],
+				getEncodedBuffer()[offset + 8],
+				getEncodedBuffer()[offset + 9],
+				getEncodedBuffer()[offset + 10],
+				getEncodedBuffer()[offset + 11],
+				getEncodedBuffer()[offset + 12],
+				getEncodedBuffer()[offset + 13],
+				getEncodedBuffer()[offset + 14],
+				getEncodedBuffer()[offset + 15]
+			};
+			offset += 16;
+		}
+
+		return FSEID{ seid, n4Ip, n6Ip};
 	}
 };
